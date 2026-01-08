@@ -1,0 +1,1766 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WeatherSphere - Advanced Weather Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary: #6366f1;
+            --secondary: #8b5cf6;
+            --dark: #1e293b;
+            --light: #f8fafc;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --glass: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: var(--light);
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 3rem;
+            padding: 1.5rem 2rem;
+            background: var(--glass);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            border: 1px solid var(--glass-border);
+            animation: fadeInDown 0.8s ease;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+
+        .logo i {
+            color: var(--primary);
+            font-size: 2.5rem;
+        }
+
+        .search-container {
+            display: flex;
+            gap: 1rem;
+            flex: 0 1 500px;
+        }
+
+        .search-box {
+            flex: 1;
+            position: relative;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 1rem 1.5rem;
+            padding-left: 3rem;
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid var(--glass-border);
+            border-radius: 15px;
+            color: white;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+        }
+
+        .search-box i {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94a3b8;
+        }
+
+        .theme-toggle {
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: all 0.3s;
+        }
+
+        .theme-toggle:hover {
+            background: var(--primary);
+            transform: rotate(15deg);
+        }
+
+        /* Main Weather Display */
+        .main-weather {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .current-weather {
+            background: var(--glass);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 2rem;
+            border: 1px solid var(--glass-border);
+            animation: slideInLeft 0.8s ease;
+        }
+
+        .location-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 2rem;
+        }
+
+        .location h2 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .location p {
+            color: #cbd5e1;
+            font-size: 1.1rem;
+        }
+
+        .favorite-btn {
+            background: rgba(239, 68, 68, 0.2);
+            color: var(--danger);
+            border: none;
+            width: 45px;
+            height: 45px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: all 0.3s;
+        }
+
+        .favorite-btn.active {
+            background: var(--danger);
+            color: white;
+        }
+
+        .temperature-display {
+            text-align: center;
+            margin: 2rem 0;
+        }
+
+        .temp-main {
+            font-size: 5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            line-height: 1;
+        }
+
+        .temp-feels {
+            color: #cbd5e1;
+            margin-top: 0.5rem;
+        }
+
+        .weather-condition {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .condition-icon {
+            font-size: 3rem;
+        }
+
+        .condition-text {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .weather-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .stat-item {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 1rem;
+            border-radius: 12px;
+            text-align: center;
+            transition: transform 0.3s;
+        }
+
+        .stat-item:hover {
+            transform: translateY(-5px);
+            background: rgba(99, 102, 241, 0.2);
+        }
+
+        .stat-item i {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+            color: #60a5fa;
+        }
+
+        .stat-value {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: #94a3b8;
+        }
+
+        /* Weather Details */
+        .weather-details {
+            background: var(--glass);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 2rem;
+            border: 1px solid var(--glass-border);
+            animation: slideInRight 0.8s ease;
+        }
+
+        .details-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .details-header h3 {
+            font-size: 1.8rem;
+            color: #fbbf24;
+        }
+
+        .unit-toggle {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 25px;
+            padding: 0.25rem;
+            display: flex;
+            gap: 0.25rem;
+        }
+
+        .unit-btn {
+            padding: 0.5rem 1.5rem;
+            border: none;
+            border-radius: 20px;
+            background: transparent;
+            color: #94a3b8;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .unit-btn.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .forecast-container {
+            margin-bottom: 2rem;
+        }
+
+        .forecast-title {
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+            color: #cbd5e1;
+        }
+
+        .forecast-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+        }
+
+        .forecast-card {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 1.5rem;
+            border-radius: 15px;
+            text-align: center;
+            transition: all 0.3s;
+        }
+
+        .forecast-card:hover {
+            background: rgba(99, 102, 241, 0.2);
+            transform: translateY(-5px);
+        }
+
+        .forecast-day {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .forecast-icon {
+            font-size: 2rem;
+            margin: 1rem 0;
+        }
+
+        .forecast-temp {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .chart-container {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 1.5rem;
+            border-radius: 15px;
+            margin-top: 2rem;
+        }
+
+        /* Recent Searches */
+        .recent-searches {
+            background: var(--glass);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 2rem;
+            border: 1px solid var(--glass-border);
+            animation: fadeInUp 0.8s ease;
+        }
+
+        .recent-title {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .recent-title h3 {
+            font-size: 1.8rem;
+            color: #fbbf24;
+        }
+
+        .clear-history {
+            background: rgba(239, 68, 68, 0.2);
+            color: var(--danger);
+            border: 1px solid var(--danger);
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .clear-history:hover {
+            background: var(--danger);
+            color: white;
+        }
+
+        .recent-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+
+        .recent-item {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 1rem;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .recent-item:hover {
+            background: rgba(99, 102, 241, 0.2);
+            transform: translateX(5px);
+        }
+
+        .recent-weather {
+            font-size: 1.5rem;
+        }
+
+        .recent-info h4 {
+            margin-bottom: 0.25rem;
+        }
+
+        .recent-info p {
+            font-size: 0.9rem;
+            color: #94a3b8;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            margin-top: 3rem;
+            padding-top: 2rem;
+            border-top: 1px solid var(--glass-border);
+            color: #94a3b8;
+        }
+
+        .footer a {
+            color: var(--primary);
+            text-decoration: none;
+        }
+
+        .footer a:hover {
+            text-decoration: underline;
+        }
+
+        /* Animations */
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .main-weather {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                gap: 1.5rem;
+            }
+            
+            .search-container {
+                width: 100%;
+            }
+            
+            .weather-stats,
+            .forecast-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .recent-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 480px) {
+            .weather-stats,
+            .forecast-grid,
+            .recent-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .location h2 {
+                font-size: 2rem;
+            }
+            
+            .temp-main {
+                font-size: 3.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <i class="fas fa-cloud-sun"></i>
+                <span>WeatherSphere</span>
+            </div>
+            
+            <div class="search-container">
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="searchInput" placeholder="Search city or location...">
+                </div>
+                <button class="theme-toggle" id="themeToggle">
+                    <i class="fas fa-moon"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Weather Display -->
+        <div class="main-weather">
+            <!-- Current Weather -->
+            <div class="current-weather">
+                <div class="location-info">
+                    <div class="location">
+                        <h2 id="cityName">Coimbatore</h2>
+                        <p id="locationDetails">Tamil Nadu, India • Today, 4:30 PM</p>
+                    </div>
+                    <button class="favorite-btn" id="favoriteBtn">
+                        <i class="far fa-heart"></i>
+                    </button>
+                </div>
+                
+                <div class="temperature-display">
+                    <div class="temp-main" id="temperature">28°C</div>
+                    <div class="temp-feels" id="feelsLike">Feels like 30°C</div>
+                </div>
+                
+                <div class="weather-condition">
+                    <div class="condition-icon" id="weatherIcon">⛅</div>
+                    <div class="condition-text" id="weatherDescription">Partly Cloudy</div>
+                </div>
+                
+                <div class="weather-stats">
+                    <div class="stat-item">
+                        <i class="fas fa-wind"></i>
+                        <div class="stat-value" id="windSpeed">12 km/h</div>
+                        <div class="stat-label">Wind Speed</div>
+                    </div>
+                    <div class="stat-item">
+                        <i class="fas fa-tint"></i>
+                        <div class="stat-value" id="humidity">65%</div>
+                        <div class="stat-label">Humidity</div>
+                    </div>
+                    <div class="stat-item">
+                        <i class="fas fa-sun"></i>
+                        <div class="stat-value" id="uvIndex">5</div>
+                        <div class="stat-label">UV Index</div>
+                    </div>
+                    <div class="stat-item">
+                        <i class="fas fa-cloud-rain"></i>
+                        <div class="stat-value" id="precipitation">10%</div>
+                        <div class="stat-label">Precipitation</div>
+                    </div>
+                    <div class="stat-item">
+                        <i class="fas fa-eye"></i>
+                        <div class="stat-value" id="visibility">10 km</div>
+                        <div class="stat-label">Visibility</div>
+                    </div>
+                    <div class="stat-item">
+                        <i class="fas fa-compress-alt"></i>
+                        <div class="stat-value" id="pressure">1013 hPa</div>
+                        <div class="stat-label">Pressure</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Weather Details -->
+            <div class="weather-details">
+                <div class="details-header">
+                    <h3>Weather Forecast</h3>
+                    <div class="unit-toggle">
+                        <button class="unit-btn active" data-unit="metric">°C</button>
+                        <button class="unit-btn" data-unit="imperial">°F</button>
+                    </div>
+                </div>
+                
+                <div class="forecast-container">
+                    <h4 class="forecast-title">5-Day Forecast</h4>
+                    <div class="forecast-grid" id="forecastGrid">
+                        <!-- Forecast cards will be inserted here -->
+                    </div>
+                </div>
+                
+                <div class="chart-container">
+                    <h4 class="forecast-title">Temperature Trends</h4>
+                    <canvas id="temperatureChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Searches -->
+        <div class="recent-searches">
+            <div class="recent-title">
+                <h3>Recent Searches</h3>
+                <button class="clear-history" id="clearHistory">Clear History</button>
+            </div>
+            <div class="recent-grid" id="recentSearches">
+                <!-- Recent searches will be inserted here -->
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>© 2024 WeatherSphere • Created by <a href="https://github.com/DharaniSB" target="_blank">Dharani Shanmuganathan</a></p>
+            <p>Weather data simulated • Real API integration ready</p>
+        </footer>
+    </div>
+
+    <script>
+        // Mock weather data (Replace with real API)
+        const weatherData = {
+            'coimbatore': {
+                current: {
+                    temp: 28,
+                    feels_like: 30,
+                    description: 'Partly Cloudy',
+                    icon: '⛅',
+                    humidity: 65,
+                    wind_speed: 12,
+                    uv_index: 5,
+                    precipitation: 10,
+                    visibility: 10,
+                    pressure: 1013
+                },
+                forecast: [
+                    { day: 'Mon', high: 29, low: 22, icon: '⛅', condition: 'Partly Cloudy' },
+                    { day: 'Tue', high: 31, low: 23, icon: '☀️', condition: 'Sunny' },
+                    { day: 'Wed', high: 30, low: 23, icon: '🌧️', condition: 'Light Rain' },
+                    { day: 'Thu', high: 29, low: 22, icon: '⛅', condition: 'Partly Cloudy' },
+                    { day: 'Fri', high: 28, low: 21, icon: '🌦️', condition: 'Light Showers' }
+                ]
+            },
+            'chennai': {
+                current: {
+                    temp: 32,
+                    feels_like: 35,
+                    description: 'Sunny',
+                    icon: '☀️',
+                    humidity: 70,
+                    wind_speed: 8,
+                    uv_index: 8,
+                    precipitation: 0,
+                    visibility: 15,
+                    pressure: 1010
+                },
+                forecast: [
+                    { day: 'Mon', high: 33, low: 26, icon: '☀️', condition: 'Sunny' },
+                    { day: 'Tue', high: 34, low: 27, icon: '☀️', condition: 'Sunny' },
+                    { day: 'Wed', high: 33, low: 26, icon: '⛅', condition: 'Partly Cloudy' },
+                    { day: 'Thu', high: 32, low: 25, icon: '🌧️', condition: 'Rain' },
+                    { day: 'Fri', high: 31, low: 25, icon: '⛈️', condition: 'Thunderstorms' }
+                ]
+            },
+            'bangalore': {
+                current: {
+                    temp: 26,
+                    feels_like: 28,
+                    description: 'Cloudy',
+                    icon: '☁️',
+                    humidity: 75,
+                    wind_speed: 10,
+                    uv_index: 3,
+                    precipitation: 20,
+                    visibility: 8,
+                    pressure: 1015
+                },
+                forecast: [
+                    { day: 'Mon', high: 27, low: 20, icon: '☁️', condition: 'Cloudy' },
+                    { day: 'Tue', high: 28, low: 21, icon: '⛅', condition: 'Partly Cloudy' },
+                    { day: 'Wed', high: 26, low: 20, icon: '🌧️', condition: 'Rain' },
+                    { day: 'Thu', high: 25, low: 19, icon: '🌦️', condition: 'Showers' },
+                    { day: 'Fri', high: 26, low: 20, icon: '☁️', condition: 'Cloudy' }
+                ]
+            },
+            'delhi': {
+                current: {
+                    temp: 35,
+                    feels_like: 38,
+                    description: 'Clear',
+                    icon: '☀️',
+                    humidity: 40,
+                    wind_speed: 15,
+                    uv_index: 9,
+                    precipitation: 0,
+                    visibility: 20,
+                    pressure: 1008
+                },
+                forecast: [
+                    { day: 'Mon', high: 36, low: 28, icon: '☀️', condition: 'Sunny' },
+                    { day: 'Tue', high: 37, low: 29, icon: '☀️', condition: 'Sunny' },
+                    { day: 'Wed', high: 35, low: 27, icon: '🌤️', condition: 'Mostly Sunny' },
+                    { day: 'Thu', high: 34, low: 26, icon: '🌫️', condition: 'Haze' },
+                    { day: 'Fri', high: 33, low: 25, icon: '⛅', condition: 'Partly Cloudy' }
+                ]
+            },
+            'mumbai': {
+                current: {
+                    temp: 31,
+                    feels_like: 36,
+                    description: 'Humid',
+                    icon: '🌫️',
+                    humidity: 85,
+                    wind_speed: 18,
+                    uv_index: 7,
+                    precipitation: 5,
+                    visibility: 6,
+                    pressure: 1012
+                },
+                forecast: [
+                    { day: 'Mon', high: 32, low: 27, icon: '🌫️', condition: 'Humid' },
+                    { day: 'Tue', high: 33, low: 27, icon: '⛈️', condition: 'Thunderstorms' },
+                    { day: 'Wed', high: 31, low: 26, icon: '🌧️', condition: 'Heavy Rain' },
+                    { day: 'Thu', high: 30, low: 25, icon: '🌦️', condition: 'Light Rain' },
+                    { day: 'Fri', high: 31, low: 26, icon: '⛅', condition: 'Partly Cloudy' }
+                ]
+            },
+            // Tamil Nadu Cities
+            'madurai': {
+                current: {
+                    temp: 30,
+                    feels_like: 33,
+                    description: 'Clear',
+                    icon: '☀️',
+                    humidity: 60,
+                    wind_speed: 10,
+                    uv_index: 7,
+                    precipitation: 5,
+                    visibility: 12,
+                    pressure: 1012
+                },
+                forecast: [
+                    { day: 'Mon', high: 31, low: 24, icon: '☀️', condition: 'Sunny' },
+                    { day: 'Tue', high: 32, low: 25, icon: '☀️', condition: 'Sunny' },
+                    { day: 'Wed', high: 30, low: 24, icon: '⛅', condition: 'Partly Cloudy' },
+                    { day: 'Thu', high: 29, low: 23, icon: '🌧️', condition: 'Rain' },
+                    { day: 'Fri', high: 30, low: 24, icon: '⛅', condition: 'Partly Cloudy' }
+                ]
+            },
+            'salem': {
+                current: {
+                    temp: 27,
+                    feels_like: 29,
+                    description: 'Partly Cloudy',
+                    icon: '⛅',
+                    humidity: 68,
+                    wind_speed: 11,
+                    uv_index: 6,
+                    precipitation: 15,
+                    visibility: 9,
+                    pressure: 1014
+                },
+                forecast: [
+                    { day: 'Mon', high: 28, low: 22, icon: '⛅', condition: 'Partly Cloudy' },
+                    { day: 'Tue', high: 29, low: 23, icon: '☀️', condition: 'Sunny' },
+                    { day: 'Wed', high: 27, low: 22, icon: '🌧️', condition: 'Rain' },
+                    { day: 'Thu', high: 26, low: 21, icon: '🌦️', condition: 'Showers' },
+                    { day: 'Fri', high: 27, low: 22, icon: '⛅', condition: 'Partly Cloudy' }
+                ]
+            },
+            'tiruchirappalli': {
+                current: {
+                    temp: 29,
+                    feels_like: 32,
+                    description: 'Mostly Sunny',
+                    icon: '🌤️',
+                    humidity: 63,
+                    wind_speed: 9,
+                    uv_index: 6,
+                    precipitation: 8,
+                    visibility: 11,
+                    pressure: 1013
+                },
+                forecast: [
+                    { day: 'Mon', high: 30, low: 23, icon: '🌤️', condition: 'Mostly Sunny' },
+                    { day: 'Tue', high: 31, low: 24, icon: '☀️', condition: 'Sunny' },
+                    { day: 'Wed', high: 29, low: 23, icon: '⛅', condition: 'Partly Cloudy' },
+                    { day: 'Thu', high: 28, low: 22, icon: '🌧️', condition: 'Rain' },
+                    { day: 'Fri', high: 29, low: 23, icon: '⛅', condition: 'Partly Cloudy' }
+                ]
+            },
+            'erode': {
+                current: {
+                    temp: 27,
+                    feels_like: 29,
+                    description: 'Partly Cloudy',
+                    icon: '⛅',
+                    humidity: 67,
+                    wind_speed: 10,
+                    uv_index: 5,
+                    precipitation: 12,
+                    visibility: 11,
+                    pressure: 1014
+                },
+                forecast: [
+                    { day: 'Mon', high: 28, low: 22, icon: '⛅', condition: 'Partly Cloudy' },
+                    { day: 'Tue', high: 29, low: 23, icon: '☀️', condition: 'Sunny' },
+                    { day: 'Wed', high: 27, low: 22, icon: '🌧️', condition: 'Rain' },
+                    { day: 'Thu', high: 26, low: 21, icon: '🌦️', condition: 'Showers' },
+                    { day: 'Fri', high: 27, low: 22, icon: '⛅', condition: 'Partly Cloudy' }
+                ]
+            },
+            'tirunelveli': {
+                current: {
+                    temp: 31,
+                    feels_like: 34,
+                    description: 'Sunny',
+                    icon: '☀️',
+                    humidity: 58,
+                    wind_speed: 14,
+                    uv_index: 8,
+                    precipitation: 0,
+                    visibility: 15,
+                    pressure: 1011
+                },
+                forecast: [
+                    { day: 'Mon', high: 32, low: 25, icon: '☀️', condition: 'Sunny' },
+                    { day: 'Tue', high: 33, low: 26, icon: '☀️', condition: 'Sunny' },
+                    { day: 'Wed', high: 31, low: 25, icon: '⛅', condition: 'Partly Cloudy' },
+                    { day: 'Thu', high: 30, low: 24, icon: '🌧️', condition: 'Rain' },
+                    { day: 'Fri', high: 31, low: 25, icon: '🌤️', condition: 'Mostly Sunny' }
+                ]
+            },
+            'vellore': {
+                current: {
+                    temp: 29,
+                    feels_like: 31,
+                    description: 'Clear',
+                    icon: '☀️',
+                    humidity: 62,
+                    wind_speed: 11,
+                    uv_index: 6,
+                    precipitation: 5,
+                    visibility: 13,
+                    pressure: 1012
+                },
+                forecast: [
+                    { day: 'Mon', high: 30, low: 23, icon: '☀️', condition: 'Sunny' },
+                    { day: 'Tue', high: 31, low: 24, icon: '☀️', condition: 'Sunny' },
+                    { day: 'Wed', high: 29, low: 23, icon: '⛅', condition: 'Partly Cloudy' },
+                    { day: 'Thu', high: 28, low: 22, icon: '🌧️', condition: 'Rain' },
+                    { day: 'Fri', high: 29, low: 23, icon: '🌤️', condition: 'Mostly Sunny' }
+                ]
+            },
+            'thoothukudi': {
+                current: {
+                    temp: 30,
+                    feels_like: 33,
+                    description: 'Humid',
+                    icon: '🌫️',
+                    humidity: 72,
+                    wind_speed: 16,
+                    uv_index: 7,
+                    precipitation: 20,
+                    visibility: 10,
+                    pressure: 1013
+                },
+                forecast: [
+                    { day: 'Mon', high: 31, low: 26, icon: '🌫️', condition: 'Humid' },
+                    { day: 'Tue', high: 32, low: 27, icon: '⛈️', condition: 'Thunderstorms' },
+                    { day: 'Wed', high: 30, low: 26, icon: '🌧️', condition: 'Heavy Rain' },
+                    { day: 'Thu', high: 29, low: 25, icon: '🌦️', condition: 'Showers' },
+                    { day: 'Fri', high: 30, low: 26, icon: '⛅', condition: 'Partly Cloudy' }
+                ]
+            },
+            'thanjavur': {
+                current: {
+                    temp: 28,
+                    feels_like: 31,
+                    description: 'Mostly Clear',
+                    icon: '🌤️',
+                    humidity: 65,
+                    wind_speed: 9,
+                    uv_index: 6,
+                    precipitation: 10,
+                    visibility: 12,
+                    pressure: 1013
+                },
+                forecast: [
+                    { day: 'Mon', high: 29, low: 23, icon: '🌤️', condition: 'Mostly Sunny' },
+                    { day: 'Tue', high: 30, low: 24, icon: '☀️', condition: 'Sunny' },
+                    { day: 'Wed', high: 28, low: 22, icon: '⛅', condition: 'Partly Cloudy' },
+                    { day: 'Thu', high: 27, low: 21, icon: '🌧️', condition: 'Rain' },
+                    { day: 'Fri', high: 28, low: 22, icon: '🌤️', condition: 'Mostly Sunny' }
+                ]
+            },
+            'kanchipuram': {
+                current: {
+                    temp: 31,
+                    feels_like: 34,
+                    description: 'Sunny',
+                    icon: '☀️',
+                    humidity: 61,
+                    wind_speed: 12,
+                    uv_index: 7,
+                    precipitation: 5,
+                    visibility: 14,
+                    pressure: 1011
+                },
+                forecast: [
+                    { day: 'Mon', high: 32, low: 25, icon: '☀️', condition: 'Sunny' },
+                    { day: 'Tue', high: 33, low: 26, icon: '☀️', condition: 'Sunny' },
+                    { day: 'Wed', high: 31, low: 25, icon: '⛅', condition: 'Partly Cloudy' },
+                    { day: 'Thu', high: 30, low: 24, icon: '🌧️', condition: 'Rain' },
+                    { day: 'Fri', high: 31, low: 25, icon: '🌤️', condition: 'Mostly Sunny' }
+                ]
+            },
+            'Kanyakumari': {
+                current: {
+                    temp: 29,
+                    feels_like: 33,
+                    description: 'Breezy',
+                    icon: '💨',
+                    humidity: 75,
+                    wind_speed: 18,
+                    uv_index: 6,
+                    precipitation: 15,
+                    visibility: 8,
+                    pressure: 1012
+                },
+                forecast: [
+                    { day: 'Mon', high: 30, low: 26, icon: '💨', condition: 'Breezy' },
+                    { day: 'Tue', high: 31, low: 27, icon: '⛈️', condition: 'Thunderstorms' },
+                    { day: 'Wed', high: 29, low: 26, icon: '🌧️', condition: 'Rain' },
+                    { day: 'Thu', high: 30, low: 26, icon: '🌦️', condition: 'Showers' },
+                    { day: 'Fri', high: 31, low: 27, icon: '⛅', condition: 'Partly Cloudy' }
+                ]
+            },
+            'Tiruppur': {
+                current: {
+                    temp: 28,
+                    feels_like: 30,
+                    description: 'Partly Cloudy',
+                    icon: '⛅',
+                    humidity: 66,
+                    wind_speed: 13,
+                    uv_index: 5,
+                    precipitation: 8,
+                    visibility: 11,
+                    pressure: 1013
+                },
+                forecast: [
+                    { day: 'Mon', high: 29, low: 22, icon: '⛅', condition: 'Partly Cloudy' },
+                    { day: 'Tue', high: 30, low: 23, icon: '☀️', condition: 'Sunny' },
+                    { day: 'Wed', high: 28, low: 22, icon: '🌧️', condition: 'Rain' },
+                    { day: 'Thu', high: 27, low: 21, icon: '🌦️', condition: 'Showers' },
+                    { day: 'Fri', high: 28, low: 22, icon: '⛅', condition: 'Partly Cloudy' }
+                ]
+            },
+            'Karur': {
+                current: {
+                    temp: 29,
+                    feels_like: 32,
+                    description: 'Clear',
+                    icon: '☀️',
+                    humidity: 64,
+                    wind_speed: 10,
+                    uv_index: 6,
+                    precipitation: 7,
+                    visibility: 12,
+                    pressure: 1013
+                },
+                forecast: [
+                    { day: 'Mon', high: 30, low: 23, icon: '☀️', condition: 'Sunny' },
+                    { day: 'Tue', high: 31, low: 24, icon: '☀️', condition: 'Sunny' },
+                    { day: 'Wed', high: 29, low: 23, icon: '⛅', condition: 'Partly Cloudy' },
+                    { day: 'Thu', high: 28, low: 22, icon: '🌧️', condition: 'Rain' },
+                    { day: 'Fri', high: 29, low: 23, icon: '🌤️', condition: 'Mostly Sunny' }
+                ]
+            },
+            // Other Indian Cities
+            'Hyderabad': {
+                current: {
+                    temp: 30,
+                    feels_like: 33,
+                    description: 'Mostly Sunny',
+                    icon: '🌤️',
+                    humidity: 55,
+                    wind_speed: 11,
+                    uv_index: 6,
+                    precipitation: 5,
+                    visibility: 12,
+                    pressure: 1011
+                },
+                forecast: [
+                    { day: 'Mon', high: 31, low: 24, icon: '🌤️', condition: 'Mostly Sunny' },
+                    { day: 'Tue', high: 32, low: 25, icon: '☀️', condition: 'Sunny' },
+                    { day: 'Wed', high: 33, low: 25, icon: '⛅', condition: 'Partly Cloudy' },
+                    { day: 'Thu', high: 31, low: 24, icon: '🌧️', condition: 'Rain' },
+                    { day: 'Fri', high: 30, low: 23, icon: '⛅', condition: 'Partly Cloudy' }
+                ]
+            },
+            'Kolkata': {
+                current: {
+                    temp: 33,
+                    feels_like: 37,
+                    description: 'Hazy',
+                    icon: '🌫️',
+                    humidity: 75,
+                    wind_speed: 9,
+                    uv_index: 7,
+                    precipitation: 15,
+                    visibility: 5,
+                    pressure: 1009
+                },
+                forecast: [
+                    { day: 'Mon', high: 34, low: 27, icon: '🌫️', condition: 'Hazy' },
+                    { day: 'Tue', high: 35, low: 28, icon: '⛈️', condition: 'Thunderstorms' },
+                    { day: 'Wed', high: 33, low: 27, icon: '🌧️', condition: 'Heavy Rain' },
+                    { day: 'Thu', high: 32, low: 26, icon: '🌦️', condition: 'Light Rain' },
+                    { day: 'Fri', high: 33, low: 27, icon: '⛅', condition: 'Partly Cloudy' }
+                ]
+            },
+            'Ahmedabad': {
+                current: {
+                    temp: 36,
+                    feels_like: 40,
+                    description: 'Very Hot',
+                    icon: '🔥',
+                    humidity: 35,
+                    wind_speed: 16,
+                    uv_index: 10,
+                    precipitation: 0,
+                    visibility: 18,
+                    pressure: 1007
+                },
+                forecast: [
+                    { day: 'Mon', high: 37, low: 29, icon: '🔥', condition: 'Very Hot' },
+                    { day: 'Tue', high: 38, low: 30, icon: '🔥', condition: 'Extremely Hot' },
+                    { day: 'Wed', high: 36, low: 28, icon: '☀️', condition: 'Sunny' },
+                    { day: 'Thu', high: 35, low: 27, icon: '🌤️', condition: 'Mostly Sunny' },
+                    { day: 'Fri', high: 36, low: 28, icon: '☀️', condition: 'Sunny' }
+                ]
+            },
+            'Pune': {
+                current: {
+                    temp: 29,
+                    feels_like: 32,
+                    description: 'Clear',
+                    icon: '☀️',
+                    humidity: 50,
+                    wind_speed: 13,
+                    uv_index: 8,
+                    precipitation: 0,
+                    visibility: 15,
+                    pressure: 1013
+                },
+                forecast: [
+                    { day: 'Mon', high: 30, low: 22, icon: '☀️', condition: 'Sunny' },
+                    { day: 'Tue', high: 31, low: 23, icon: '☀️', condition: 'Sunny' },
+                    { day: 'Wed', high: 29, low: 22, icon: '⛅', condition: 'Partly Cloudy' },
+                    { day: 'Thu', high: 28, low: 21, icon: '🌧️', condition: 'Rain' },
+                    { day: 'Fri', high: 29, low: 22, icon: '🌤️', condition: 'Mostly Sunny' }
+                ]
+            },
+            'Jaipur': {
+                current: {
+                    temp: 34,
+                    feels_like: 37,
+                    description: 'Sunny',
+                    icon: '☀️',
+                    humidity: 45,
+                    wind_speed: 14,
+                    uv_index: 9,
+                    precipitation: 0,
+                    visibility: 16,
+                    pressure: 1009
+                },
+                forecast: [
+                    { day: 'Mon', high: 35, low: 26, icon: '☀️', condition: 'Sunny' },
+                    { day: 'Tue', high: 36, low: 27, icon: '☀️', condition: 'Sunny' },
+                    { day: 'Wed', high: 34, low: 25, icon: '🌤️', condition: 'Mostly Sunny' },
+                    { day: 'Thu', high: 33, low: 24, icon: '🌫️', condition: 'Haze' },
+                    { day: 'Fri', high: 34, low: 25, icon: '⛅', condition: 'Partly Cloudy' }
+                ]
+            },
+            'Lucknow': {
+                current: {
+                    temp: 33,
+                    feels_like: 36,
+                    description: 'Hazy',
+                    icon: '🌫️',
+                    humidity: 55,
+                    wind_speed: 10,
+                    uv_index: 8,
+                    precipitation: 0,
+                    visibility: 14,
+                    pressure: 1010
+                },
+                forecast: [
+                    { day: 'Mon', high: 34, low: 26, icon: '🌫️', condition: 'Hazy' },
+                    { day: 'Tue', high: 35, low: 27, icon: '☀️', condition: 'Sunny' },
+                    { day: 'Wed', high: 33, low: 25, icon: '🌤️', condition: 'Mostly Sunny' },
+                    { day: 'Thu', high: 32, low: 24, icon: '🌫️', condition: 'Haze' },
+                    { day: 'Fri', high: 33, low: 25, icon: '⛅', condition: 'Partly Cloudy' }
+                ]
+            },
+            'Chandigarh': {
+                current: {
+                    temp: 31,
+                    feels_like: 34,
+                    description: 'Clear',
+                    icon: '☀️',
+                    humidity: 48,
+                    wind_speed: 12,
+                    uv_index: 8,
+                    precipitation: 0,
+                    visibility: 18,
+                    pressure: 1012
+                },
+                forecast: [
+                    { day: 'Mon', high: 32, low: 24, icon: '☀️', condition: 'Sunny' },
+                    { day: 'Tue', high: 33, low: 25, icon: '☀️', condition: 'Sunny' },
+                    { day: 'Wed', high: 31, low: 23, icon: '🌤️', condition: 'Mostly Sunny' },
+                    { day: 'Thu', high: 30, low: 22, icon: '⛅', condition: 'Partly Cloudy' },
+                    { day: 'Fri', high: 31, low: 23, icon: '☀️', condition: 'Sunny' }
+                ]
+            },
+            'Nagpur': {
+                current: {
+                    temp: 32,
+                    feels_like: 35,
+                    description: 'Hot',
+                    icon: '☀️',
+                    humidity: 45,
+                    wind_speed: 11,
+                    uv_index: 9,
+                    precipitation: 0,
+                    visibility: 18,
+                    pressure: 1011
+                },
+                forecast: [
+                    { day: 'Mon', high: 33, low: 25, icon: '☀️', condition: 'Sunny' },
+                    { day: 'Tue', high: 34, low: 26, icon: '☀️', condition: 'Sunny' },
+                    { day: 'Wed', high: 32, low: 24, icon: '⛅', condition: 'Partly Cloudy' },
+                    { day: 'Thu', high: 31, low: 23, icon: '🌧️', condition: 'Rain' },
+                    { day: 'Fri', high: 32, low: 24, icon: '☀️', condition: 'Sunny' }
+                ]
+            },
+            'Indore': {
+                current: {
+                    temp: 30,
+                    feels_like: 33,
+                    description: 'Clear',
+                    icon: '☀️',
+                    humidity: 55,
+                    wind_speed: 11,
+                    uv_index: 8,
+                    precipitation: 5,
+                    visibility: 13,
+                    pressure: 1013
+                },
+                forecast: [
+                    { day: 'Mon', high: 31, low: 23, icon: '☀️', condition: 'Sunny' },
+                    { day: 'Tue', high: 32, low: 24, icon: '☀️', condition: 'Sunny' },
+                    { day: 'Wed', high: 30, low: 22, icon: '⛅', condition: 'Partly Cloudy' },
+                    { day: 'Thu', high: 29, low: 21, icon: '🌧️', condition: 'Rain' },
+                    { day: 'Fri', high: 30, low: 22, icon: '🌤️', condition: 'Mostly Sunny' }
+                ]
+            },
+            'Bhopal': {
+                current: {
+                    temp: 31,
+                    feels_like: 34,
+                    description: 'Partly Cloudy',
+                    icon: '⛅',
+                    humidity: 53,
+                    wind_speed: 10,
+                    uv_index: 7,
+                    precipitation: 10,
+                    visibility: 12,
+                    pressure: 1012
+                },
+                forecast: [
+                    { day: 'Mon', high: 32, low: 24, icon: '⛅', condition: 'Partly Cloudy' },
+                    { day: 'Tue', high: 33, low: 25, icon: '☀️', condition: 'Sunny' },
+                    { day: 'Wed', high: 31, low: 23, icon: '🌧️', condition: 'Rain' },
+                    { day: 'Thu', high: 30, low: 22, icon: '🌦️', condition: 'Showers' },
+                    { day: 'Fri', high: 31, low: 23, icon: '⛅', condition: 'Partly Cloudy' }
+                ]
+            },
+            'Surat': {
+                current: {
+                    temp: 34,
+                    feels_like: 38,
+                    description: 'Hot & Humid',
+                    icon: '🌡️',
+                    humidity: 65,
+                    wind_speed: 14,
+                    uv_index: 9,
+                    precipitation: 5,
+                    visibility: 12,
+                    pressure: 1008
+                },
+                forecast: [
+                    { day: 'Mon', high: 35, low: 28, icon: '🌡️', condition: 'Hot' },
+                    { day: 'Tue', high: 36, low: 29, icon: '🔥', condition: 'Very Hot' },
+                    { day: 'Wed', high: 34, low: 27, icon: '⛅', condition: 'Partly Cloudy' },
+                    { day: 'Thu', high: 33, low: 26, icon: '🌧️', condition: 'Rain' },
+                    { day: 'Fri', high: 34, low: 27, icon: '🌤️', condition: 'Mostly Sunny' }
+                ]
+            },
+            'Patna': {
+                current: {
+                    temp: 32,
+                    feels_like: 35,
+                    description: 'Hazy',
+                    icon: '🌫️',
+                    humidity: 60,
+                    wind_speed: 8,
+                    uv_index: 7,
+                    precipitation: 5,
+                    visibility: 10,
+                    pressure: 1011
+                },
+                forecast: [
+                    { day: 'Mon', high: 33, low: 25, icon: '🌫️', condition: 'Hazy' },
+                    { day: 'Tue', high: 34, low: 26, icon: '☀️', condition: 'Sunny' },
+                    { day: 'Wed', high: 32, low: 24, icon: '🌤️', condition: 'Mostly Sunny' },
+                    { day: 'Thu', high: 31, low: 23, icon: '🌦️', condition: 'Showers' },
+                    { day: 'Fri', high: 32, low: 24, icon: '⛅', condition: 'Partly Cloudy' }
+                ]
+            },
+            'Visakhapatnam': {
+                current: {
+                    temp: 31,
+                    feels_like: 36,
+                    description: 'Humid',
+                    icon: '🌫️',
+                    humidity: 78,
+                    wind_speed: 16,
+                    uv_index: 7,
+                    precipitation: 15,
+                    visibility: 9,
+                    pressure: 1011
+                },
+                forecast: [
+                    { day: 'Mon', high: 32, low: 27, icon: '🌫️', condition: 'Humid' },
+                    { day: 'Tue', high: 33, low: 28, icon: '⛈️', condition: 'Thunderstorms' },
+                    { day: 'Wed', high: 31, low: 27, icon: '🌧️', condition: 'Heavy Rain' },
+                    { day: 'Thu', high: 30, low: 26, icon: '🌦️', condition: 'Showers' },
+                    { day: 'Fri', high: 31, low: 27, icon: '⛅', condition: 'Partly Cloudy' }
+                ]
+            },
+            'Bhubaneswar': {
+                current: {
+                    temp: 31,
+                    feels_like: 35,
+                    description: 'Humid',
+                    icon: '🌫️',
+                    humidity: 75,
+                    wind_speed: 14,
+                    uv_index: 7,
+                    precipitation: 20,
+                    visibility: 8,
+                    pressure: 1010
+                },
+                forecast: [
+                    { day: 'Mon', high: 32, low: 26, icon: '🌫️', condition: 'Humid' },
+                    { day: 'Tue', high: 33, low: 27, icon: '⛈️', condition: 'Thunderstorms' },
+                    { day: 'Wed', high: 31, low: 26, icon: '🌧️', condition: 'Heavy Rain' },
+                    { day: 'Thu', high: 30, low: 25, icon: '🌦️', condition: 'Showers' },
+                    { day: 'Fri', high: 31, low: 26, icon: '⛅', condition: 'Partly Cloudy' }
+                ]
+            },
+            'Kochi': {
+                current: {
+                    temp: 30,
+                    feels_like: 35,
+                    description: 'Rainy',
+                    icon: '🌧️',
+                    humidity: 82,
+                    wind_speed: 18,
+                    uv_index: 5,
+                    precipitation: 70,
+                    visibility: 6,
+                    pressure: 1011
+                },
+                forecast: [
+                    { day: 'Mon', high: 31, low: 26, icon: '🌧️', condition: 'Heavy Rain' },
+                    { day: 'Tue', high: 32, low: 27, icon: '⛈️', condition: 'Thunderstorms' },
+                    { day: 'Wed', high: 30, low: 26, icon: '🌧️', condition: 'Rain' },
+                    { day: 'Thu', high: 31, low: 27, icon: '🌦️', condition: 'Showers' },
+                    { day: 'Fri', high: 32, low: 27, icon: '🌧️', condition: 'Rain' }
+                ]
+            },
+            'Thiruvananthapuram': {
+                current: {
+                    temp: 29,
+                    feels_like: 33,
+                    description: 'Thunderstorms',
+                    icon: '⛈️',
+                    humidity: 80,
+                    wind_speed: 20,
+                    uv_index: 6,
+                    precipitation: 60,
+                    visibility: 7,
+                    pressure: 1010
+                },
+                forecast: [
+                    { day: 'Mon', high: 30, low: 25, icon: '⛈️', condition: 'Thunderstorms' },
+                    { day: 'Tue', high: 31, low: 26, icon: '🌧️', condition: 'Heavy Rain' },
+                    { day: 'Wed', high: 29, low: 25, icon: '🌦️', condition: 'Showers' },
+                    { day: 'Thu', high: 30, low: 26, icon: '⛈️', condition: 'Thunderstorms' },
+                    { day: 'Fri', high: 31, low: 26, icon: '🌧️', condition: 'Rain' }
+                ]
+            },
+            'Guwahati': {
+                current: {
+                    temp: 28,
+                    feels_like: 32,
+                    description: 'Rainy',
+                    icon: '🌧️',
+                    humidity: 80,
+                    wind_speed: 9,
+                    uv_index: 5,
+                    precipitation: 50,
+                    visibility: 6,
+                    pressure: 1014
+                },
+                forecast: [
+                    { day: 'Mon', high: 29, low: 24, icon: '🌧️', condition: 'Heavy Rain' },
+                    { day: 'Tue', high: 30, low: 25, icon: '⛈️', condition: 'Thunderstorms' },
+                    { day: 'Wed', high: 28, low: 23, icon: '🌧️', condition: 'Rain' },
+                    { day: 'Thu', high: 27, low: 22, icon: '🌦️', condition: 'Showers' },
+                    { day: 'Fri', high: 29, low: 23, icon: '⛅', condition: 'Partly Cloudy' }
+                ]
+            },
+            'Srinagar': {
+                current: {
+                    temp: 12,
+                    feels_like: 10,
+                    description: 'Cold',
+                    icon: '❄️',
+                    humidity: 65,
+                    wind_speed: 6,
+                    uv_index: 3,
+                    precipitation: 0,
+                    visibility: 15,
+                    pressure: 1016
+                },
+                forecast: [
+                    { day: 'Mon', high: 13, low: 8, icon: '☀️', condition: 'Sunny' },
+                    { day: 'Tue', high: 14, low: 9, icon: '⛅', condition: 'Partly Cloudy' },
+                    { day: 'Wed', high: 12, low: 7, icon: '🌧️', condition: 'Rain' },
+                    { day: 'Thu', high: 11, low: 6, icon: '❄️', condition: 'Snow' },
+                    { day: 'Fri', high: 13, low: 8, icon: '☀️', condition: 'Sunny' }
+                ]
+            },
+            'Shimla': {
+                current: {
+                    temp: 14,
+                    feels_like: 12,
+                    description: 'Cool',
+                    icon: '🌥️',
+                    humidity: 70,
+                    wind_speed: 7,
+                    uv_index: 4,
+                    precipitation: 0,
+                    visibility: 20,
+                    pressure: 1015
+                },
+                forecast: [
+                    { day: 'Mon', high: 15, low: 10, icon: '☀️', condition: 'Sunny' },
+                    { day: 'Tue', high: 16, low: 11, icon: '🌤️', condition: 'Mostly Sunny' },
+                    { day: 'Wed', high: 14, low: 9, icon: '🌧️', condition: 'Rain' },
+                    { day: 'Thu', high: 13, low: 8, icon: '⛅', condition: 'Partly Cloudy' },
+                    { day: 'Fri', high: 15, low: 10, icon: '☀️', condition: 'Sunny' }
+                ]
+            }
+        };
+
+        class WeatherApp {
+            constructor() {
+                this.currentCity = 'Coimbatore';
+                this.unit = 'metric';
+                this.favorites = new Set(['Coimbatore']);
+                this.recentSearches = this.loadFromStorage('recentSearches') || ['Coimbatore', 'Chennai', 'Bangalore'];
+                this.theme = 'dark';
+                
+                this.init();
+            }
+            
+            init() {
+                this.bindEvents();
+                this.loadWeather(this.currentCity);
+                this.renderRecentSearches();
+                this.initChart();
+                this.setupTheme();
+            }
+            
+            bindEvents() {
+                // Search functionality
+                document.getElementById('searchInput').addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') {
+                        this.searchWeather();
+                    }
+                });
+                
+                // Unit toggle
+                document.querySelectorAll('.unit-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        this.unit = e.target.dataset.unit;
+                        document.querySelectorAll('.unit-btn').forEach(b => b.classList.remove('active'));
+                        e.target.classList.add('active');
+                        this.loadWeather(this.currentCity);
+                    });
+                });
+                
+                // Favorite button
+                document.getElementById('favoriteBtn').addEventListener('click', () => {
+                    this.toggleFavorite();
+                });
+                
+                // Clear history
+                document.getElementById('clearHistory').addEventListener('click', () => {
+                    this.clearHistory();
+                });
+                
+                // Theme toggle
+                document.getElementById('themeToggle').addEventListener('click', () => {
+                    this.toggleTheme();
+                });
+            }
+            
+            searchWeather() {
+                const input = document.getElementById('searchInput');
+                const city = input.value.trim();
+                
+                if (city && weatherData[city]) {
+                    this.addToRecent(city);
+                    this.loadWeather(city);
+                    input.value = '';
+                } else {
+                    this.showNotification('City not found in our database', 'error');
+                }
+            }
+            
+            loadWeather(city) {
+                if (!weatherData[city]) return;
+                
+                this.currentCity = city;
+                const data = weatherData[city];
+                
+                // Update current weather
+                const current = data.current;
+                const temp = this.unit === 'metric' ? `${current.temp}°C` : `${Math.round(current.temp * 9/5 + 32)}°F`;
+                
+                document.getElementById('cityName').textContent = city;
+                document.getElementById('locationDetails').textContent = this.getLocationDetails(city);
+                document.getElementById('temperature').textContent = temp;
+                document.getElementById('feelsLike').textContent = `Feels like ${current.feels_like}°C`;
+                document.getElementById('weatherIcon').textContent = current.icon;
+                document.getElementById('weatherDescription').textContent = current.description;
+                document.getElementById('windSpeed').textContent = `${current.wind_speed} km/h`;
+                document.getElementById('humidity').textContent = `${current.humidity}%`;
+                document.getElementById('uvIndex').textContent = current.uv_index;
+                document.getElementById('precipitation').textContent = `${current.precipitation}%`;
+                document.getElementById('visibility').textContent = `${current.visibility} km`;
+                document.getElementById('pressure').textContent = `${current.pressure} hPa`;
+                
+                // Update favorite button
+                const favBtn = document.getElementById('favoriteBtn');
+                favBtn.innerHTML = this.favorites.has(city) 
+                    ? '<i class="fas fa-heart"></i>' 
+                    : '<i class="far fa-heart"></i>';
+                favBtn.classList.toggle('active', this.favorites.has(city));
+                
+                // Render forecast
+                this.renderForecast(data.forecast);
+                
+                // Update chart
+                this.updateChart(data.forecast);
+            }
+            
+            renderForecast(forecast) {
+                const grid = document.getElementById('forecastGrid');
+                grid.innerHTML = '';
+                
+                forecast.forEach(day => {
+                    const high = this.unit === 'metric' ? `${day.high}°` : `${Math.round(day.high * 9/5 + 32)}°`;
+                    const low = this.unit === 'metric' ? `${day.low}°` : `${Math.round(day.low * 9/5 + 32)}°`;
+                    
+                    const card = document.createElement('div');
+                    card.className = 'forecast-card';
+                    card.innerHTML = `
+                        <div class="forecast-day">${day.day}</div>
+                        <div class="forecast-icon">${day.icon}</div>
+                        <div class="forecast-temp">${high} / ${low}</div>
+                        <div style="font-size: 0.9rem; color: #94a3b8;">${day.condition}</div>
+                    `;
+                    grid.appendChild(card);
+                });
+            }
+            
+            initChart() {
+                const ctx = document.getElementById('temperatureChart').getContext('2d');
+                this.chart = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'],
+                        datasets: [{
+                            label: 'High Temperature',
+                            data: [29, 31, 30, 29, 28],
+                            borderColor: '#fbbf24',
+                            backgroundColor: 'rgba(251, 191, 36, 0.1)',
+                            tension: 0.4,
+                            fill: true
+                        }, {
+                            label: 'Low Temperature',
+                            data: [22, 23, 23, 22, 21],
+                            borderColor: '#60a5fa',
+                            backgroundColor: 'rgba(96, 165, 250, 0.1)',
+                            tension: 0.4,
+                            fill: true
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                labels: { color: '#cbd5e1' }
+                            }
+                        },
+                        scales: {
+                            x: {
+                                grid: { color: 'rgba(255, 255, 255, 0.1)' },
+                                ticks: { color: '#94a3b8' }
+                            },
+                            y: {
+                                grid: { color: 'rgba(255, 255, 255, 0.1)' },
+                                ticks: { 
+                                    color: '#94a3b8',
+                                    callback: function(value) {
+                                        return value + '°C';
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+            
+            updateChart(forecast) {
+                const highs = forecast.map(day => day.high);
+                const lows = forecast.map(day => day.low);
+                
+                if (this.unit === 'imperial') {
+                    highs = highs.map(temp => Math.round(temp * 9/5 + 32));
+                    lows = lows.map(temp => Math.round(temp * 9/5 + 32));
+                }
+                
+                this.chart.data.datasets[0].data = highs;
+                this.chart.data.datasets[1].data = lows;
+                this.chart.update();
+            }
+            
+            addToRecent(city) {
+                this.recentSearches = this.recentSearches.filter(c => c !== city);
+                this.recentSearches.unshift(city);
+                if (this.recentSearches.length > 6) {
+                    this.recentSearches.pop();
+                }
+                this.saveToStorage('recentSearches', this.recentSearches);
+                this.renderRecentSearches();
+            }
+            
+            renderRecentSearches() {
+                const grid = document.getElementById('recentSearches');
+                grid.innerHTML = '';
+                
+                this.recentSearches.forEach(city => {
+                    if (weatherData[city]) {
+                        const item = document.createElement('div');
+                        item.className = 'recent-item';
+                        item.onclick = () => this.loadWeather(city);
+                        item.innerHTML = `
+                            <div class="recent-weather">${weatherData[city].current.icon}</div>
+                            <div class="recent-info">
+                                <h4>${city}</h4>
+                                <p>${weatherData[city].current.temp}°C • ${weatherData[city].current.description}</p>
+                            </div>
+                        `;
+                        grid.appendChild(item);
+                    }
+                });
+            }
+            
+            toggleFavorite() {
+                if (this.favorites.has(this.currentCity)) {
+                    this.favorites.delete(this.currentCity);
+                    this.showNotification('Removed from favorites', 'info');
+                } else {
+                    this.favorites.add(this.currentCity);
+                    this.showNotification('Added to favorites', 'success');
+                }
+                this.loadWeather(this.currentCity);
+                this.saveToStorage('favorites', Array.from(this.favorites));
+            }
+            
+            clearHistory() {
+                this.recentSearches = [];
+                this.saveToStorage('recentSearches', []);
+                this.renderRecentSearches();
+                this.showNotification('History cleared', 'info');
+            }
+            
+            toggleTheme() {
+                this.theme = this.theme === 'dark' ? 'light' : 'dark';
+                const themeToggle = document.getElementById('themeToggle');
+                
+                if (this.theme === 'light') {
+                    document.body.style.background = 'linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%)';
+                    document.body.style.color = '#1e293b';
+                    themeToggle.innerHTML = '<i class="fas fa-sun"></i>';
+                } else {
+                    document.body.style.background = 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)';
+                    document.body.style.color = '#f8fafc';
+                    themeToggle.innerHTML = '<i class="fas fa-moon"></i>';
+                }
+                
+                this.saveToStorage('theme', this.theme);
+            }
+            
+            setupTheme() {
+                const savedTheme = this.loadFromStorage('theme');
+                if (savedTheme) {
+                    this.theme = savedTheme;
+                    if (this.theme === 'light') {
+                        this.toggleTheme();
+                    }
+                }
+            }
+            
+            getLocationDetails(city) {
+                const locations = {
+                    'Coimbatore': 'Tamil Nadu, India',
+                    'Chennai': 'Tamil Nadu, India',
+                    'Bangalore': 'Karnataka, India',
+                    'Delhi': 'Delhi, India',
+                    'Mumbai': 'Maharashtra, India',
+                    'Madurai': 'Tamil Nadu, India',
+                    'Salem': 'Tamil Nadu, India',
+                    'Tiruchirappalli': 'Tamil Nadu, India',
+                    'Erode': 'Tamil Nadu, India',
+                    'Tirunelveli': 'Tamil Nadu, India',
+                    'Vellore': 'Tamil Nadu, India',
+                    'Thoothukudi': 'Tamil Nadu, India',
+                    'Thanjavur': 'Tamil Nadu, India',
+                    'Kanchipuram': 'Tamil Nadu, India',
+                    'Kanyakumari': 'Tamil Nadu, India',
+                    'Tiruppur': 'Tamil Nadu, India',
+                    'Karur': 'Tamil Nadu, India',
+                    'Hyderabad': 'Telangana, India',
+                    'Kolkata': 'West Bengal, India',
+                    'Ahmedabad': 'Gujarat, India',
+                    'Pune': 'Maharashtra, India',
+                    'Jaipur': 'Rajasthan, India',
+                    'Lucknow': 'Uttar Pradesh, India',
+                    'Chandigarh': 'Chandigarh, India',
+                    'Nagpur': 'Maharashtra, India',
+                    'Indore': 'Madhya Pradesh, India',
+                    'Bhopal': 'Madhya Pradesh, India',
+                    'Surat': 'Gujarat, India',
+                    'Patna': 'Bihar, India',
+                    'Visakhapatnam': 'Andhra Pradesh, India',
+                    'Bhubaneswar': 'Odisha, India',
+                    'Kochi': 'Kerala, India',
+                    'Thiruvananthapuram': 'Kerala, India',
+                    'Guwahati': 'Assam, India',
+                    'Srinagar': 'Jammu & Kashmir, India',
+                    'Shimla': 'Himachal Pradesh, India'
+                };
+                return `${locations[city] || 'India'} • Today, ${new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}`;
+            }
+            
+            showNotification(message, type = 'info') {
+                const notification = document.createElement('div');
+                notification.style.cssText = `
+                    position: fixed;
+                    top: 20px;
+                    right: 20px;
+                    background: ${type === 'error' ? '#ef4444' : type === 'success' ? '#10b981' : '#3b82f6'};
+                    color: white;
+                    padding: 1rem 1.5rem;
+                    border-radius: 10px;
+                    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+                    z-index: 10000;
+                    animation: slideInRight 0.3s ease;
+                `;
+                notification.innerHTML = `
+                    <i class="fas fa-${type === 'error' ? 'exclamation-circle' : type === 'success' ? 'check-circle' : 'info-circle'}"></i>
+                    <span style="margin-left: 10px;">${message}</span>
+                `;
+                document.body.appendChild(notification);
+                
+                setTimeout(() => {
+                    notification.style.animation = 'slideOutRight 0.3s ease';
+                    setTimeout(() => notification.remove(), 300);
+                }, 3000);
+                
+                // Add animation
+                const style = document.createElement('style');
+                style.textContent = `
+                    @keyframes slideInRight {
+                        from { transform: translateX(100%); opacity: 0; }
+                        to { transform: translateX(0); opacity: 1; }
+                    }
+                    @keyframes slideOutRight {
+                        from { transform: translateX(0); opacity: 1; }
+                        to { transform: translateX(100%); opacity: 0; }
+                    }
+                `;
+                document.head.appendChild(style);
+            }
+            
+            saveToStorage(key, value) {
+                localStorage.setItem(key, JSON.stringify(value));
+            }
+            
+            loadFromStorage(key) {
+                const item = localStorage.getItem(key);
+                return item ? JSON.parse(item) : null;
+            }
+        }
+
+        // Initialize the app
+        const weatherApp = new WeatherApp();
+    </script>
+</body>
+</html>
